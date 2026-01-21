@@ -1,0 +1,86 @@
+services:
+  postgres-auth:
+    image: postgres:15
+    container_name: postgres-auth
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-auth-data:/var/lib/postgresql/data
+      - ./database/init-scripts/auth-schema.sql:/docker-entrypoint-initdb.d/01-auth-schema.sql
+      - ./database/init-scripts/recovery-schema.sql:/docker-entrypoint-initdb.d/01-recovery-schema.sql
+      - ./database/init-scripts/profile-schema.sql:/docker-entrypoint-initdb.d/01-profile-schema.sql
+    networks:
+      - user-management-network
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-auth:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: auth_user
+      SPRING_DATASOURCE_PASSWORD: auth_pass
+    depends_on:
+      - postgres-auth
+    networks:
+      - user-management-network
+
+  recovery-service:
+    build: ./recovery-service
+    container_name: recovery-service
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-auth:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: auth_user
+      SPRING_DATASOURCE_PASSWORD: auth_pass
+    depends_on:
+      - postgres-auth
+    networks:
+      - user-management-network
+
+  profile-service:
+    build: ./profile-service
+    container_name: profile-service
+    ports:
+      - "8083:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-auth:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: auth_user
+      SPRING_DATASOURCE_PASSWORD: auth_pass
+    depends_on:
+      - postgres-auth
+    networks:
+      - user-management-network
+
+  frontend:
+    build: ./frontend
+    container_name: user-management-frontend
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - auth-service
+      - recovery-service
+      - profile-service
+    networks:
+      - user-management-network
+
+networks:
+  user-management-network:
+    external: false
+
+volumes:
+  postgres-auth-data:

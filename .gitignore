@@ -1,0 +1,55 @@
+# =========================
+# Backend Services (Spring Boot / Java)
+# =========================
+*/target/
+*/out/
+*.log
+*.class
+*.jar
+*.war
+*.iml
+*.ipr
+*.iws
+*.idea/
+.settings/
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+**/application*.properties
+**/application*.yml
+
+# =========================
+# Frontend (React / Node)
+# =========================
+/frontend/node_modules/
+/frontend/build/
+/frontend/dist/
+/frontend/.env
+/frontend/.env.local
+/frontend/.env.development.local
+/frontend/.env.test.local
+/frontend/.env.production.local
+/frontend/npm-debug.log*
+/frontend/yarn-debug.log*
+/frontend/yarn-error.log*
+
+# =========================
+# Database / Docker
+# =========================
+*.sql
+*.db
+docker-compose.override.yml
+*.dump
+
+# =========================
+# IDE / Editor
+# =========================
+.vscode/
+.idea/
+.history/
+
+# =========================
+# OS / System
+# =========================
+.DS_Store
+Thumbs.db
